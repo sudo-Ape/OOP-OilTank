@@ -1,201 +1,317 @@
-import be.kuleuven.cs.som.annotate.Basic;
-import be.kuleuven.cs.som.annotate.Model;
-import be.kuleuven.cs.som.annotate.Raw;
-
-
 /**
- * Oil tank class to describe the states of oil tanks
- *
- * @author Loïck Sansen
+ * Class to describe the state of an oil tank object
  *
  * @version 1.0
+ * @author Loïck Sansen
  *
- * @invar Capacity must always be positive
+ * @invar Capacity must always be non-negative
  *      | capacity >= 0
  *
- * @invar Content must always be positive
+ * @invar Content must always be non-negative
  *      | content >= 0
  *
  * @invar Content must not exceed the capacity of the tank
  *      | content <= capacity
+ *
+ * @note The overuse of documentation is mandatory within the course and has been done as we were taught.
+ *
+ * @note This class is programmed totally as instructed
  */
 public class OilTank {
-// ==========================================================
-// Attributes
-// ==========================================================
-    private int capacity = 0;
-    private int content = 0;
 
-// ==========================================================
-// Constructors
-// ==========================================================
+// ===========================================
+//  Fields
+// ===========================================
+    /**
+     * capacity associated with this oil tank
+     */
+    private int capacity = 0;
 
     /**
-     * Create an oil tank with given capacity and no contents
-     *
-     * @effect Capacity is set to given capacity
-     *      | setCapacity(capacity)
-     *
-     * @effect Content is set the given content
-     *      | setContent(content)
-     *
-     * @post The content of this oil tank is zero
-     *      | new.getContent() == 0
-     *
-     * @param capacity The given capacity of the oil tank
-     *
-     * @param content The given content of the oil tank which starts at zero
+     * content associated with this oil tank
      */
-    public OilTank(int capacity, int content){
+    private int content = 0;
+
+// ===========================================
+//  Constructors
+// ===========================================
+
+    /**
+     * Initialize a new oil tank object with given capacity and given contents
+     *
+     * @param capacity Capacity of the tank
+     * @param content  Content of the tank
+     * @effect Capacity of this tank is set to the given capacity
+     * | setCapacity(capacity)
+     * @effect Content of this tank is set to the given content
+     * | setContent(content)
+     */
+    public OilTank(int capacity, int content) {
         this.setCapacity(capacity);
         this.setContent(content);
     }
 
     /**
-     * Create an oil tank with given capacity and no contents
+     * Initialize a new oil tank object with given capacity and no contents
      *
-     * @param capacity The capacity of the oil
-     *
-     * @effect a new oil tank is initialized with a given capacity and no content
-     *      | this(capacity, 0)
-     *
-     *
+     * @param capacity Capacity of the tank
+     * @effect Initialize this tank with given capacity and zero content
+     * | this(capacity, 0)
      */
     public OilTank(int capacity) {
         this(capacity, 0);
     }
 
     /**
-     * Create an oil tank with a capacity of 5000 and no contents
+     * Initialize a new oil tank with a capacity of 5000 and no contents
      *
-     * @effect a new oil tank is initialized with a capacity of 5000
-     *      | this(5000, 0)
+     * @effect Initialize this tank with a capacity of 5000 and zero content
+     * | this(5000, 0)
      */
     public OilTank() {
-        this(5000);
+        this(5000, 0);
     }
 
-// ==========================================================
-// Methods
-// ==========================================================
+
+// ===========================================
+//  Setters & Getters
+// ===========================================
 
     /**
-     * Sets the capacity of the oil tank
+     * Set the capacity of this tank to the given capacity
      *
-     * @param capacity The Capacity of the oil tank
+     * @param capacity The capacity of the tank
+     * @post If the given capacity is strictly positive, the capacity of this tank is set to that capacity
+     * | if (capacity > 0)
+     * |   then new.getCapacity() == capacity
      */
-    @Basic @Raw
-    private void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
-
-    /**
-     * Sets the content of the oil tank
-     *
-     * @param content Content of the oil tank
-     */
-    @Basic @Raw
-    private void setContent(int content) {
-        this.content = content;
+    public void setCapacity(int capacity) {
+        if (capacity > 0) {
+            this.capacity = capacity;
+        }
     }
 
     /**
-     * Returns the content of the oil tank
+     * Set the content of this tank to given content
      *
-     * @return content of the oil tank
+     * @param content Content of the tank
+     * @post The content of this tank will be set to the given content, clamped between 0 and capacity
+     * | new.getContent() == Math.max(0, Math.min(content, getCapacity()))
      */
-    @Basic @Raw
-    public int getContent() {
-        return content;
+    public void setContent(int content) {
+        if (content < 0) {
+            this.content = 0;
+        } else if (content > this.capacity) {
+            this.content = this.capacity;
+        } else {
+            this.content = content;
+        }
     }
 
     /**
-     * Returns the capacity of the oil tank
+     * Returns the capacity of this oil tank
      *
-     * @return capacity of the oil tank
+     * @return capacity of this oil tank
      */
-    @Basic @Raw
     public int getCapacity() {
         return capacity;
     }
 
     /**
-     * Adds given amount to current content
+     * Returns the content of this oil tank
      *
-     * @effect if the sum of the current content and the amount exceeds the capacity,
-     *         the content is set to the capacity of the tank.
-     *      | if (amount + getContent() > getCapacity())
-     *      |   then setContent(getCapacity())
-     *
-     * @effect If the sum of the current content and the amount does not exceed the capacity,
-     *         the content is increased by the given amount.
-     *      | if (amount + getContent() <= getCapacity())
-     *      |   then setContent(getContent() + amount)
-     *
-     * @post If the amount is not positive, the content remains unchanged.
-     *      | if (amount <= 0)
-     *      |   then new.getContent() == getContent()
-     *
-     * @param amount Amount added to the content of the oil tank
-     *
-     * @note this. is optional if there is no ambiguity. Compiler figures out you mean the instance variable.
+     * @return content of this oil tank
      */
-    public void addContent(int amount) {
-        if (amount > 0) {
-            if (amount + getContent() > getCapacity()) {
-                setContent(getCapacity());
-            } else {
-                setContent(getContent() + amount);
-            }
+    public int getContent() {
+        return content;
+    }
+
+// ===========================================
+//  Simple Methods
+// ===========================================
+
+    /**
+     * Adds a given amount to the contents of this tank
+     *
+     * @param amount The amount of oil to add
+     * @post Content is increased by amount, clamped to capacity
+     * | new.getContent() == Math.min(getContent() + amount, getCapacity())
+     */
+    public void add(int amount) {
+        if (amount < 0) {
+            this.remove(-amount);
+        } else if (this.content + amount > this.capacity) {
+            this.content = this.capacity;
+        } else {
+            this.content += amount;
         }
     }
 
     /**
-     * Removes given amount from current content
+     * Removes a given amount from the contents of this tank
      *
-     * @effect If the difference between the content and given amount is negative,
-     *         the content is set to 0.
-     *      | if (getContent - amount <= 0)
-     *      |   then setContent(0)
-     *
-     * @effect If the difference between the content and given amount is positive,
-     *         the content is reduced by the given amount.
-     *      | if (getContent() - amount > 0)
-     *      |   then new.getContent = setContent(getContent - amount)
-     *
-     * @param amount Amount removed from the content
+     * @param amount The amount of oil to remove
+     * @post Content is decreased by amount, clamped to zero
+     * | new.getContent() == Math.max(getContent() - amount, 0)
      */
-    public void removeContent(int amount) {
-        if (amount > 0) {
-            if (getContent() - amount < 0) {
-                setContent(0);
-            } else {
-                setContent(getContent() - amount);
-            }
+    public void remove(int amount) {
+        if (amount < 0) {
+            this.add(-amount);
+        } else if (this.content - amount < 0) {
+            this.content = 0;
+        } else {
+            this.content -= amount;
         }
     }
 
     /**
-     * Fills tank to its full capacity
+     * Fills this tank fully to its capacity
      *
-     * @effect Content is set to capacity
-     *      | setContent(getCapacity())
+     * @post Content of this tank equals its capacity
+     * | new.getContent() == getCapacity()
      */
     public void fillToCapacity() {
-        setContent(getCapacity());
+        setContent(this.capacity);
     }
 
     /**
-     * Empty this oil tank
+     * Removes all contents from this oil tank
      *
-     * @effect Content is set to zero
-     *      | setContent(0)
+     * @post Content of this tank is zero
+     * | new.getContent() == 0
      */
-    public void empty(){
+    public void removeAll() {
         setContent(0);
     }
 
 
+// ===========================================
+//  Complex Methods
+// ===========================================
+
+    /**
+     * Transfers all contents
+     *
+     * @param other The other oil tank to transfer to
+     */
+    public void transfer(OilTank other) {
+        if (other == null) {
+            return;
+        }
+        int spaceInOther = other.getCapacity() - other.getContent(); // free space in other tank
+        if (this.content > spaceInOther) {
+            other.add(spaceInOther);
+            this.remove(spaceInOther);
+        } else {
+            other.add(this.content);
+            this.removeAll();
+        }
+    }
+
+    /**
+     * Checks if this tank is percentually fuller than the other tank
+     *
+     * @param other The other oil tank to compare to
+     * @return True if this tank is percentually fuller than the other tank, false otherwise
+     */
+    public boolean isFullerThan(OilTank other) {
+        if (other == null) {
+            return false;
+        }
+
+        double percentualContentOther = (double) this.getContent() / this.getCapacity() * 100; // *100 is redundant
+        double percentualContentThis = (double) other.getContent() / other.getCapacity() * 100;
+
+        return percentualContentOther > percentualContentThis;
+    }
+
+    /**
+     * Returns the tank with the largest not largest non-filled capacity
+     *
+     * @param tank1 The first oil tank to compare
+     * @param tank2 The second oil tank to compare
+     * @param tank3 The third oil tank to compare
+     * @return The tank with the largest not largest non-filled capacity
+     */
+    public static OilTank largestNonFilledCapacity(OilTank tank1, OilTank tank2, OilTank tank3) {
+        if (tank1 == null || tank2 == null || tank3 == null){
+            return null;
+        }
+
+        int free1 = tank1.getCapacity() - tank1.getContent();
+        int free2 = tank2.getCapacity() - tank2.getContent();
+        int free3 = tank3.getCapacity() - tank3.getContent();
+
+        if (free1 == free2 && free1 == free3){
+            System.out.printf("All tanks have the same free capacity left.");
+            return null;
+        }
+
+        if (free1 >= free2 && free1 >= free3){
+            return tank1;
+        } else if (free2 >= free1 && free2 >= free3){
+            return tank2;
+        } else {
+            return tank3;
+        }
+    }
 
 
+    /**
+     * Returns a string representation of this oil tank
+     *
+     * @return A string representation of this oil tank
+     */
+    @Override
+    public String toString() {
+        return "OilTank[capacity=" + capacity + ", content=" + content + "]";
+    }
+
+    /**
+     * Returns a description of the oil tank
+     *
+     * @param tank The tank to describe
+     * @return A description of the given tank
+     * @note is static since it describes the given tank and not this tank
+     */
+    public static String describeOilTank(OilTank tank) {
+        if (tank != null) {
+            return tank + "\n" +
+                    "Capacity: " + tank.getCapacity() + "\n" +
+                    "Content: " + tank.getContent();
+        } else {
+            return "";
+        }
+    }
+
+
+    /**
+     * Checks if this tank has the same content and capacity as the other tank
+     *
+     * @param other The tank to compare to
+     * @return True if this tank has the same content and capacity as the other tank, false otherwise
+     */
+    public boolean isEqualTo(OilTank other) {
+        if (other == null) {
+            return false;
+        }
+        return this.getCapacity() == other.getCapacity() && this.getContent() == other.getContent();
+    }
+
+    /**
+     * Create a copy of the given oil tank
+     *
+     * @param tank The tank to copy
+     *
+     * @return A copy of the given tank
+     *
+     * @note is static because it creates a copy of the given tank. this is never used
+     */
+    public static OilTank createCopy(OilTank tank) {
+        if (tank != null) {
+            return new OilTank(tank.getCapacity(), tank.getContent());
+        } else {
+            return null;
+        }
+    }
 }
